@@ -1,3 +1,4 @@
+
 ALLOWED_VILLAGES = [
     "Chamarajanagar",
     "Gundlupet",
@@ -34,12 +35,19 @@ def validate_farmer(data):
     crop = data.get("crop")
     soil = data.get("soil")
 
+    if not all(
+        isinstance(value, str)
+        for value in [name, village, crop, soil]
+    ):
+        return False, "Farmer details must be text"
+
+    name = name.strip()
+    village = village.strip()
+    crop = crop.strip()
+    soil = soil.strip()
+
     if not all([name, village, crop, soil]):
         return False, "Please fill in all farmer details"
-
-    if not all(isinstance(value, str) for value in
-               [name, village, crop, soil]):
-        return False, "Farmer details must be text"
 
     if village not in ALLOWED_VILLAGES:
         return False, "Invalid village selected"
@@ -51,7 +59,7 @@ def validate_farmer(data):
         return False, "Invalid soil type selected"
 
     return True, {
-        "name": name.strip(),
+        "name": name,
         "village": village,
         "crop": crop,
         "soil": soil
