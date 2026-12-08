@@ -97,7 +97,7 @@ def recommendation():
             return jsonify(weather_data), 503
 
         temperature = float(weather_data["temperature"])
-        rainfall = float(weather_data["forecast_rainfall"])
+        rainfall = float(weather_data["daily_rainfall"])
 
         advice = get_irrigation_advice(
             farmer_data["crop"],
