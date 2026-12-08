@@ -5,11 +5,17 @@ from flask_cors import CORS
 from irrigation import get_irrigation_advice
 from weather import get_weather
 from farmer import validate_farmer
-from database import initialize_database, save_recommendation
-from database import get_recommendation_history
+from database import (
+    initialize_database,
+    save_recommendation,
+    get_recommendation_history
+)
+
 app = Flask(__name__)
 CORS(app)
+
 initialize_database()
+
 
 @app.route("/")
 def home():
@@ -66,23 +72,23 @@ def irrigation():
         return jsonify({
             "error": "Temperature and rainfall must be numbers"
         }), 400
-  
 
 
-app.route("/api/recommendation", methods=["POST"])
+@app.route("/api/recommendation", methods=["POST"])
 def recommendation():
     try:
         data = request.get_json()
 
         if not data:
-            return jsonify({"error": "Farmer details required"}), 400
-
-        crop = data.get("crop")
-        soil = data.get("soil")
-
-        if not crop or not soil:
             return jsonify({
-                "error": "Crop and soil are required"
+                "error": "Farmer details required"
+            }), 400
+
+        is_valid, farmer_data = validate_farmer(data)
+
+        if not is_valid:
+            return jsonify({
+                "error": farmer_data
             }), 400
 
         weather_data = get_weather()
@@ -94,22 +100,27 @@ def recommendation():
         rainfall = float(weather_data["forecast_rainfall"])
 
         advice = get_irrigation_advice(
-            crop, soil, temperature, rainfall
+            farmer_data["crop"],
+            farmer_data["soil"],
+            temperature,
+            rainfall
         )
+
         save_recommendation(
-    farmer_data,
-    weather_data,
-    advice
+            farmer_data,
+            weather_data,
+            advice
         )
 
         return jsonify({
+            "farmer": farmer_data,
             "weather": weather_data,
             "irrigation_advice": advice
         })
 
     except (TypeError, ValueError):
         return jsonify({
-            "error": "Invalid farmer details"
+            "error": "Invalid input values"
         }), 400
 
 
@@ -121,6 +132,7 @@ def history():
         "total_records": len(records),
         "history": records
     })
+
 
 if __name__ == "__main__":
     app.run(debug=True)
