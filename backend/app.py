@@ -6,6 +6,7 @@ from irrigation import get_irrigation_advice
 from weather import get_weather
 from farmer import validate_farmer
 from database import initialize_database, save_recommendation
+from database import get_recommendation_history
 app = Flask(__name__)
 CORS(app)
 initialize_database()
@@ -111,6 +112,15 @@ def recommendation():
             "error": "Invalid farmer details"
         }), 400
 
+
+@app.route("/api/history", methods=["GET"])
+def history():
+    records = get_recommendation_history()
+
+    return jsonify({
+        "total_records": len(records),
+        "history": records
+    })
 
 if __name__ == "__main__":
     app.run(debug=True)
