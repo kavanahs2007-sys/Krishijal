@@ -53,3 +53,19 @@ def save_recommendation(farmer, weather, advice):
 
     connection.commit()
     connection.close()
+def get_recommendation_history():
+    connection = get_connection()
+
+    connection.row_factory = sqlite3.Row
+
+    cursor = connection.execute("""
+        SELECT * FROM recommendations
+        ORDER BY id DESC
+        LIMIT 20
+    """)
+
+    records = [dict(row) for row in cursor.fetchall()]
+
+    connection.close()
+
+    return records
