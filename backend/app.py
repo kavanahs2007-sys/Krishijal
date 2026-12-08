@@ -5,9 +5,10 @@ from flask_cors import CORS
 from irrigation import get_irrigation_advice
 from weather import get_weather
 from farmer import validate_farmer
+from database import initialize_database, save_recommendation
 app = Flask(__name__)
 CORS(app)
-
+initialize_database()
 
 @app.route("/")
 def home():
@@ -93,6 +94,11 @@ def recommendation():
 
         advice = get_irrigation_advice(
             crop, soil, temperature, rainfall
+        )
+        save_recommendation(
+    farmer_data,
+    weather_data,
+    advice
         )
 
         return jsonify({
