@@ -64,6 +64,46 @@ def irrigation():
         return jsonify({
             "error": "Temperature and rainfall must be numbers"
         }), 400
+  
+
+
+@app.route("/api/recommendation", methods=["POST"])
+def recommendation():
+    try:
+        data = request.get_json()
+
+        if not data:
+            return jsonify({"error": "Farmer details required"}), 400
+
+        crop = data.get("crop")
+        soil = data.get("soil")
+
+        if not crop or not soil:
+            return jsonify({
+                "error": "Crop and soil are required"
+            }), 400
+
+        weather_data = get_weather()
+
+        if "error" in weather_data:
+            return jsonify(weather_data), 503
+
+        temperature = float(weather_data["temperature"])
+        rainfall = float(weather_data["forecast_rainfall"])
+
+        advice = get_irrigation_advice(
+            crop, soil, temperature, rainfall
+        )
+
+        return jsonify({
+            "weather": weather_data,
+            "irrigation_advice": advice
+        })
+
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Invalid farmer details"
+        }), 400
 
 
 if __name__ == "__main__":
