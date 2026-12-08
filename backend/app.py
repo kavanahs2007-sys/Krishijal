@@ -4,7 +4,7 @@ from flask_cors import CORS
 
 from irrigation import get_irrigation_advice
 from weather import get_weather
-
+from farmer import validate_farmer
 app = Flask(__name__)
 CORS(app)
 
@@ -67,7 +67,7 @@ def irrigation():
   
 
 
-@app.route("/api/recommendation", methods=["POST"])
+app.route("/api/recommendation", methods=["POST"])
 def recommendation():
     try:
         data = request.get_json()
